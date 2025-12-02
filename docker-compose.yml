@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # --- 1. Service PostgreSQL (Base de données) ---
+  postgres:
+    image: postgres:16-alpine # Image stable et légère
+    container_name: livecommerce-postgres
+    restart: always
+    environment:
+      # *** IDENTIFIANTS À UTILISER DANS VOTRE FICHIER .env ***
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: livecommerce_db # Nom de la base de données
+    ports:
+      # Mappe le port interne 5432 au port externe 5433 pour éviter conflit
+      # si vous avez un PostgreSQL local sur votre hôte.
+      - "5433:5432"
+    volumes:
+      # Stocke les données de manière persistante sur votre machine
+      - postgres_data:/var/lib/postgresql/data
+
+  # --- 2. Service Redis (Cache & Tokens) ---
+  redis:
+    image: redis:7-alpine # Image stable et légère
+    container_name: livecommerce-redis
+    restart: always
+    ports:
+      # Mappe le port interne 6379 au port externe 6379 (port par défaut de Redis)
+      - "6379:6379"
+    command: redis-server --appendonly yes # Active la persistance basique
+    volumes:
+      # Stocke les données de manière persistante sur votre machine
+      - redis_data:/data
+
+# --- 3. Volumes persistants ---
+volumes:
+  postgres_data:
+  redis_data:

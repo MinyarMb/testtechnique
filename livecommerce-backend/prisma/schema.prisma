@@ -1,0 +1,94 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+enum UserRole {
+  SUPER_ADMIN
+  VENDEUR
+  ACHETEUR
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      UserRole @default(ACHETEUR)
+
+  // Sessions Live/Produits pour les Vendeurs
+  products      Product[]
+  liveSessions  LiveSession[]
+
+  // Commandes pour les Acheteurs
+  orders        Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  price       Float
+  stock       Int
+  
+  // Relation avec l'utilisateur (Vendeur)
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id])
+  
+  orderItems  OrderItem[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model LiveSession {
+  id          String    @id @default(uuid())
+  title       String
+  status      String    // Ex: "ACTIVE", "ENDED", "SCHEDULED"
+  
+  // Relation avec l'utilisateur (Vendeur)
+  sellerId    String
+  seller      User      @relation(fields: [sellerId], references: [id])
+  
+  // Chat, etc., peuvent être ajoutés plus tard
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  totalAmount Float
+  status      String      // Ex: "PENDING", "PAID", "SHIPPED"
+  
+  // Relation avec l'utilisateur (Acheteur)
+  buyerId     String
+  buyer       User        @relation(fields: [buyerId], references: [id])
+  
+  items       OrderItem[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  quantity  Int
+  pricePaid Float // Prix au moment de l'achat
+
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id])
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  createdAt DateTime @default(now())
+}

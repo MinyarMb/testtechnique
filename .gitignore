@@ -1,0 +1,14 @@
+
+
+# Dépendances Node.js
+/node_modules
+/livecommerce-backend/node_modules
+/livecommerce-frontend/node_modules
+
+# Fichiers de build
+/livecommerce-backend/dist
+/livecommerce-frontend/.next
+
+# Fichiers d'environnement
+.env
+.env.local
